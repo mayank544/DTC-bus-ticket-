@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DTC Ticket</title>
+<style>
+    .container {
+  max-width: 600px;   /* Desktop पर 600px */
+  width: 90%;         /* Mobile पर auto shrink */
+  margin: auto;
+}
+.ticket-row {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+.ticket-row strong,
+.ticket-row span {
+  flex:1 1 45%;
+}
+
+
+body{
+  margin:0;font-family:Arial,Helvetica,sans-serif;background:orange;color:#222;
+}
+.container{
+  max-width:600px;margin:0 auto;padding:20px;
+}
+.panel{
+  background:#fff;border-radius:12px;padding:20px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.15);margin-bottom:20px;
+}
+label{display:block;font-size:12px;margin-bottom:6px;color:#555}
+input,select{
+  width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;margin-bottom:12px;
+}
+.btn{
+  display:inline-block;background:#0b84ff;color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;text-align:center;
+}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:999;
+}
+.modal{
+  width:340px;background:#fff;border-radius:12px;padding:18px;color:#222;
+}
+
+.final-ticket {
+  max-width: 500px;
+  margin: 30px auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  position: relative;
+}
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ticket-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+hr {
+  border: 0;
+  border-top: 1px dashed #999;
+  margin: 10px 0;
+}
+.ticket-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0;
+}
+.ticket-row strong {
+  font-weight: 600;
+}
+.qr-placeholder {
+  width: 80px;
+  height: 80px;
+  background: #f0f0f0;
+  border: 1px dashed #999;
+  text-align: center;
+  line-height: 80px;
+  font-size: 12px;
+  color: #999;
+}
+.stamp {
+  position: absolute;
+  top: 40%;
+  left: 20%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  font-size: 48px;                /* आप चाहो तो बड़ा कर सकते हो */
+  color: rgba(16,185,129,0.25);   /* हल्का हरा */
+  font-weight: 900;
+  text-align: center;
+  pointer-events: none;           /* क्लिक को ब्लॉक न करे */
+}
+.side-stamp {
+  position: absolute;
+  top: 460px;          /* जहां रखना चाहो */
+  right: 10px;        /* side में */
+  font-size: 14px;    /* छोटा size */
+  color: lime;        /* lime color */
+  font-weight: bold;
+  border: 2px solid lime;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(0,255,0,0.05); /* हल्का lime bg */
+  pointer-events: none;
+}
+
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.key{padding:14px;border-radius:8px;text-align:center;background:#f1f5f9;cursor:pointer;font-weight:700;}
+.dot{width:14px;height:14px;border-radius:50%;background:#e2e8f0;border:1px solid #cbd5e1;}
+.pin-dots{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.progress{height:8px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin-top:12px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#06b6d4);transition:width .6s}
+.final-ticket{
+  background:#fff;border-radius:12px;padding:20px;box-shadow:0 6px 18px rgba(0,0,0,0.15);margin-top:20px;display:none;
+}
+.final-ticket h2{margin-top:0}
+.stamp{
+  text-align:center;font-size:48px;color:rgba(16,185,129,0.25);font-weight:900;transform:rotate(-15deg);
+
+}
+#downloadPdf{margin-top:15px;background:#10b981}
+</style>
+</head>
+<body>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<div class="container">
+
+  <!-- Booking Panel -->
+  <div class="panel" id="bookingPanel">
+    <h2>DTC Ticket Booking</h2>
+    <label>From</label>
+    <input id="from" type="text" value="Bhati Mines (T)">
+    <label>To</label>
+    <input id="to" type="text" value="Chhatarpur Metro Station">
+    <label>Route Number List</label>
+    <select id="routeNumbers">
+      <option>523STL</option>
+      <option>523STL (AC)</option>
+      <option>523(AC)</option>
+      <option>523</option>
+      <option>434(AC)</option>
+    </select>
+    <label>Enter Bus Plate / Number</label>
+    <input id="busno" type="text" placeholder="DL1P A1234">
+    <label>Passengers</label>
+    <input id="pax" type="number" min="1" value="1">
+    <label>Fare (₹)</label>
+    <input id="fare" type="text" value="15">
+    <button class="btn" id="payBtn">Proceed to Payment</button>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h3>UPI — Enter PIN</h3>
+      <div class="pin-dots" id="maskDots"></div>
+      <div class="keypad" id="keypad"></div>
+      <button class="btn" style="margin-top:12px;width:100%" id="confirmPay">Confirm</button>
+      <div class="progress"><i id="progBar"></i></div>
+    </div>
+  </div>
+
+  <!-- Final Ticket -->
+  <div class="final-ticket" id="finalTicket">
+    <div id="ticketContent">
+      <h2>
+        <img src="logo2.svg" alt="Logo" style="height:30px; vertical-align:middle; margin-right:8px;object-fit:cover;">
+        Delhi Transport Corporation</h2>
+      <h2>DTC e-Ticket</h2>
+      <p><strong>From:</strong> <span id="fFrom"></span></p>
+      <p><strong>To:</strong> <span id="fTo"></span></p>
+      <p><strong>Route:</strong> <span id="fRoute"></span></p>
+      <p><strong>Bus No:</strong> <span id="fBus"></span></p>
+      <p><strong>Passengers:</strong> <span id="fPax"></span></p>
+      <p><strong>Fare:</strong> ₹<span id="fFare"></span></p>
+      <p><strong>Date:</strong> <span id="fDate"></span></p>
+      <p><strong>Booking ID:</strong> <span id="fBookId"></span></p>
+      <p><strong>Transaction ID:</strong> <span id="fTransId"></span></p>
+      <div class="stamp">APPROVED</div>
+      <div class="side-stamp">Authorised by DTC</div>
+    </div>
+    <button class="btn" id="downloadPdf">Download PDF</button>
+  </div>
+
+</div>
+<!-- jsPDF + html2canvas CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+function el(id){return document.getElementById(id)}
+function fmtAmt(x){return Number(x).toFixed(2)}
+function rndRef(){return 'BT'+Math.floor(Math.random()*100000000)}
+const modalBg=el('modalBg'), confirmPay=el('confirmPay'), progBar=el('progBar');
+const maskDots=el('maskDots'), keypad=el('keypad');
+
+let pinVal='';
+function refreshDots(){maskDots.innerHTML='';for(let i=0;i<6;i++){const d=document.createElement('div');d.className='dot';if(i<pinVal.length)d.style.background='#222';maskDots.appendChild(d)}}
+function clearPin(){pinVal='';refreshDots()}
+function onKey(k){if(k==='CLR'){clearPin();return}if(k==='⌫'){pinVal=pinVal.slice(0,-1);refreshDots();return}if(pinVal.length>=6)return;pinVal+=k;refreshDots()}
+['1','2','3','4','5','6','7','8','9','0','⌫','CLR'].forEach(k=>{const b=document.createElement('div');b.className='key';b.textContent=k;b.onclick=()=>onKey(k);keypad.appendChild(b)})
+refreshDots()
+
+el('payBtn').onclick=()=>{
+  modalBg.style.display='flex';
+  clearPin()
+}
+confirmPay.onclick=()=>{
+  if(pinVal.length<4){alert('Enter at least 4 digits');return}
+  let p=0;const iv=setInterval(()=>{p+=20;progBar.style.width=p+'%';if(p>=100){clearInterval(iv);modalBg.style.display='none';showFinalTicket()}} ,300)
+}
+
+function showFinalTicket(){
+  el('bookingPanel').style.display='none';
+  el('finalTicket').style.display='block';
+  el('fFrom').textContent=el('from').value;
+  el('fTo').textContent=el('to').value;
+  el('fRoute').textContent=el('routeNumbers').value;
+  el('fBus').textContent=el('busno').value;
+  el('fPax').textContent=el('pax').value;
+  el('fFare').textContent=fmtAmt(el('fare').value);
+  el('fDate').textContent=new Date().toLocaleString();
+  el('fBookId').textContent=rndRef();
+  el('fTransId').textContent=rndRef();
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+el('downloadPdf').onclick=()=>{
+  const ticket=document.getElementById('ticketContent');
+  html2canvas(ticket).then(canvas=>{
+    const imgData=canvas.toDataURL('image/png');
+    const pdf=new jspdf.jsPDF({orientation:'portrait',unit:'pt',format:'a4'});
+    const pageWidth=pdf.internal.pageSize.getWidth();
+    const imgWidth=pageWidth-40;
+    const imgHeight=canvas.height*imgWidth/canvas.width;
+    pdf.addImage(imgData,'PNG',20,20,imgWidth,imgHeight);
+    pdf.save('DTC_Ticket.pdf');
+  })
+}
+</script>
+</body>
+</html>
